@@ -41,6 +41,7 @@ You can run the sample [Compose App](composeApp). You can also run a [demo in th
 * A game engine?
 
 ## Useful links
+* https://jsspeccy.zxdemo.org/
 * https://worldofspectrum.net/ZXBasicManual/index.html
 * https://skoolkid.github.io/rom/maps/all.html
 * http://fileformats.archiveteam.org/wiki/Sinclair_BASIC_tokenized_file
