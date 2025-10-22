@@ -1,0 +1,27 @@
+CREATE TABLE Snapshot (
+  name TEXT PRIMARY KEY NOT NULL,
+  memory BLOB NOT NULL
+);
+
+selectAllSnapshots:
+SELECT *
+FROM Snapshot;
+
+selectAllSnapshotNames:
+SELECT name
+FROM Snapshot;
+
+selectSnapshotByName:
+SELECT *
+FROM Snapshot
+WHERE name = ?;
+
+updateSnapshotByName:
+UPDATE
+Snapshot
+SET memory = ?
+WHERE name = ?;
+
+insertSnapshot:
+INSERT INTO Snapshot(name, memory)
+VALUES (?, ?);
