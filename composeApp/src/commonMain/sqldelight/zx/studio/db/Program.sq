@@ -1,0 +1,28 @@
+CREATE TABLE Program (
+  name TEXT PRIMARY KEY NOT NULL,
+  type INTEGER NOT NULL,
+  code TEXT NOT NULL
+);
+
+selectAllPrograms:
+SELECT *
+FROM Program;
+
+selectAllProgramNames:
+SELECT name
+FROM Program;
+
+selectProgramByName:
+SELECT *
+FROM Program
+WHERE name = ?;
+
+updateProgramByName:
+UPDATE
+Program
+SET type = ?, code = ?
+WHERE name = ?;
+
+insertProgram:
+INSERT INTO Program(name, type, code)
+VALUES (?, ?, ?);
