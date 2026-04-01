@@ -3,7 +3,10 @@ package zx.studio.core.prg.assembly.model
 import zx.studio.core.memory.Snapshot
 import zx.studio.core.prg.common.model.Program
 
-class AssemblyProgram(val blocks: List<AssemblyBlock>) : Program {
+class AssemblyProgram(
+    private val blocks: List<AssemblyBlock>,
+    val breakpoints: Set<UShort>
+) : Program {
     override fun source() = blocks.joinToString("\n") { it.source() }
 
     // No sé si tiene mucho sentido este método... rellena los huecos entre bloques usando 0s

@@ -27,9 +27,12 @@ You can run the sample [Compose App](composeApp). You can also run a [demo in th
 ## Current limitations
 * Program implementations (both assembly and basic) are in their early stages.
 * Only 48K ZX Spectrum is supported
-* Z80 file format reading is not yet implemented. Z80 writing logic has bugs fro V1 and V2, only V3 seems to be working. 
 
-## Ideas for the future
+## Ideas
+### Work-in-progress
+* [OO-like (Object Oriented) extensions for Z80 assembly](md/ObjectOriented.md).
+* [A game engine](md/GameEngine.md).
+### For the future
 * Implement a improved DSL for Sinclair Basic:
   * Labels instead of line numbers.
 * Basic to assembly compiler.
@@ -38,7 +41,6 @@ You can run the sample [Compose App](composeApp). You can also run a [demo in th
   * Implement an "image" program which writes to snapshots?
   * Image editor (for screens and for user defined characters).
   * Image conversion (from standard image files to ZX Spectrum screens).
-* A game engine?
 
 ## Useful links
 * https://jsspeccy.zxdemo.org/
@@ -52,3 +54,5 @@ You can run the sample [Compose App](composeApp). You can also run a [demo in th
 * http://www.retro8bitcomputers.co.uk/Content/downloads/manuals/ZXInterface1-Microdrive-Manual.pdf
 * https://www.zilog.com/docs/z80/um0080.pdf
 * https://map.grauw.nl/resources/z80instr.php
+* https://clrhome.org/table/
+* http://www.z80.info/z80syntx.htm

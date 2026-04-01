@@ -22,6 +22,7 @@ class BasicProgramBuilder {
     infix fun Number.GOTO(lineNumber: Double) = GOTO(lineNumber.toFloat())
     infix fun Number.GOTO(variable: NumericVariableName) = addLine(Goto(NumericVariable(variable.variable)))
     infix fun Number.BORDER(color: Color) = addLine(Border(IntegerLiteral(color.value.toUShort())))
+    infix fun Number.RANDOMIZE(expression: Expression) = addLine(Randomize(expression))
 
     infix fun Number.LET(variable: VariableName) = LetBuilder(this, variable)
 

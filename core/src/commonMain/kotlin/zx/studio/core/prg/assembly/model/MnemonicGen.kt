@@ -240,7 +240,7 @@ enum class MnemonicGen(
 
 
     `INC A`(OpCode.INC, "A", "3C", "A <- A + 1"),
-
+    `INC B`(OpCode.INC, "B", "04", "B <- B + 1"),
     `INC C`(OpCode.INC, "C", "0C", "C <- C + 1"),
     `INC D`(OpCode.INC, "D", "14", "D <- D + 1"),
     `INC E`(OpCode.INC, "E", "1C", "E <- E + 1"),

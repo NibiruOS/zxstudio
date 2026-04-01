@@ -1,6 +1,9 @@
 package zx.studio.core.file
 
-import zx.studio.core.memory.*
+import zx.studio.core.memory.Color
+import zx.studio.core.memory.Memory
+import zx.studio.core.memory.Snapshot
+import zx.studio.core.memory.toUBytes
 
 // https://sinclair.wiki.zxnet.co.uk/wiki/SNA_format
 fun Snapshot.toSna(): List<UByte> {
@@ -10,7 +13,7 @@ fun Snapshot.toSna(): List<UByte> {
     val header =
         listOf(I) +
                 listOf(`HL'`, `DE'`, `BC'`, `AF'`, HL, DE, BC, IY, IX).toUBytes() +
-                listOf(if (IFF2) 0x02u else 0x00u, R) +
+                listOf(if (IFF2) 0x04u else 0x00u, R) +
                 listOf(AF, SP).toUBytes() +
                 listOf(interruptMode, borderColour.value)
     return header + memory.content()
@@ -20,8 +23,6 @@ fun List<UByte>.readSna(): Snapshot {
     val memory = Memory().also {
         it.update(Memory.BASE_OFFSET, subList(27, size))
     }
-
-    fun uShort(pos: Int) = toUShort(this[pos], this[pos + 1])
 
     return Snapshot(
         I = this[0],
@@ -40,7 +41,7 @@ fun List<UByte>.readSna(): Snapshot {
         SP = uShort(23),
         //PC = uShort((SP - Memory.BASE_OFFSET).toInt()),
         interruptMode = this[25],
-        borderColour = Color.entries.first { it.value == this[26] },
+        borderColour = Color.fromValue(this[26]),
         memory = memory
     )
 }

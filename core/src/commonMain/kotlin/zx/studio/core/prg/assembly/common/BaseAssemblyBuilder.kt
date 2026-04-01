@@ -2,22 +2,30 @@ package zx.studio.core.prg.assembly.common
 
 import zx.studio.core.prg.assembly.model.*
 
-open class BaseAssemblyBuilder<L> {
+open class BaseAssemblyBuilder {
     private val blocks = mutableListOf<Lazy<AssemblyBlock>>()
     private var currentOrg: Int = -1
     private var currentAddress: Int = -1
-    private val labels = mutableMapOf<L, Label>()
+    private val labels = mutableMapOf<LabelRef, Label>()
     private val currentLines = mutableListOf<Lazy<AssemblyLine>>()
+    private val breakpoints = mutableSetOf<UShort>()
 
     fun build(): AssemblyProgram {
         addCurrentBlock()
-        return AssemblyProgram(blocks.map { it.value })
+        return AssemblyProgram(
+            blocks.map { it.value },
+            breakpoints
+        )
     }
 
-    protected fun currentAddress() = if (currentAddress >= 0) {
+    fun currentAddress() = if (currentAddress >= 0) {
         currentAddress.toUShort()
     } else {
         throw IllegalStateException("No current address set")
+    }
+
+    fun addBreakpoint() {
+        breakpoints.add(currentAddress())
     }
 
     private fun addCurrentBlock() {
@@ -41,7 +49,7 @@ open class BaseAssemblyBuilder<L> {
         currentAddress = currentOrg
     }
 
-    protected fun addLabel(labelKey: L, label: Label) {
+    protected fun addLabel(labelKey: LabelRef, label: Label) {
         labels[labelKey] = label
         addLine(label)
     }
@@ -63,9 +71,11 @@ open class BaseAssemblyBuilder<L> {
         currentAddress += size
     }
 
-    protected fun buildLabelRef(labelKey: L) = LabelReference(
+    protected fun buildLabelRef(labelKey: LabelRef) =
+        LabelReference(getLabel(labelKey))
+
+    protected fun getLabel(labelKey: LabelRef) =
         labels[labelKey] ?: throw IllegalArgumentException("Label not found: $labelKey")
-    )
 
     protected fun OpCode.addOp(vararg args: String) = addOp(*args) {
         listOf()

@@ -1,6 +1,5 @@
 package zx.studio.core.prg.common.model
 
-interface CodeElement {
+interface CodeElement : BinaryBlock {
     fun source(): String
-    fun binary(): List<UByte>
 }

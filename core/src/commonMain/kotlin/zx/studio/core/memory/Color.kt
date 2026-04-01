@@ -8,5 +8,9 @@ enum class Color(val value: UByte) {
     GREEN(0x04u),
     CYAN(0x05u),
     YELLOW(0x06u),
-    WHITE(0x07u)
+    WHITE(0x07u);
+
+    companion object {
+        fun fromValue(value: UByte) = entries.first { it.value == value }
+    }
 }
