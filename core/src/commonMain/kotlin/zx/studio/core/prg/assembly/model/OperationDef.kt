@@ -8,6 +8,7 @@ enum class OperationDef(
     val key: String,
     val description: String
 ) {
+    NOP(OpCode.NOP, listOf(), listOf(), listOf(0x00u), "NOP", "NOP"),
     `LD A,A`(OpCode.LD, listOf("A", "A"), listOf(), listOf(0x7Fu), "LD A,A", "A <- A "),
     `LD A,B`(OpCode.LD, listOf("A", "B"), listOf(), listOf(0x78u), "LD A,B", "A <- B "),
     `LD A,C`(OpCode.LD, listOf("A", "C"), listOf(), listOf(0x79u), "LD A,C", "A <- C "),
@@ -15,6 +16,12 @@ enum class OperationDef(
     `LD A,E`(OpCode.LD, listOf("A", "E"), listOf(), listOf(0x7Bu), "LD A,E", "A <- E "),
     `LD A,H`(OpCode.LD, listOf("A", "H"), listOf(), listOf(0x7Cu), "LD A,H", "A <- H "),
     `LD A,L`(OpCode.LD, listOf("A", "L"), listOf(), listOf(0x7Du), "LD A,L", "A <- L "),
+    `LD A,IXh`(OpCode.LD, listOf("A", "IXh"), listOf(), listOf(0xDDu, 0x7Cu), "LD A,IXh", "A <- IXh"),
+    `LD A,IXl`(OpCode.LD, listOf("A", "IXl"), listOf(), listOf(0xDDu, 0x7Du), "LD A,IXl", "A <- IXl"),
+
+    // No se puede cargar directamente de IX a HL, es una limitación física del Z80
+//    `LD H,IXh`(OpCode.LD, listOf("H", "IXh"), listOf(), listOf(0xDDu, 0x60u), "LD H,IXh", "H <- IXh"),
+//    `LD L,IXl`(OpCode.LD, listOf("L", "IXl"), listOf(), listOf(0xDDu, 0x6Du), "LD L,IXl", "L <- IXl"),
     `LD A,(HL)`(OpCode.LD, listOf("A", "(HL)"), listOf(), listOf(0x7Eu), "LD A,(HL)", "A <- (HL) "),
     `LD A,(BC)`(OpCode.LD, listOf("A", "(BC)"), listOf(), listOf(0x0Au), "LD A,(BC)", "A <- (BC) "),
     `LD A,(DE)`(OpCode.LD, listOf("A", "(DE)"), listOf(), listOf(0x1Au), "LD A,(DE)", "A <- (DE) "),
@@ -253,10 +260,12 @@ enum class OperationDef(
         OpCode.LD,
         listOf("(IX+index)", "byte"),
         listOf(ArgDef("index", 2, 1), ArgDef("byte", 3, 1)),
-        listOf(0xDDu, 0x76u, 0u, 0u),
+        listOf(0xDDu, 0x36u, 0u, 0u),
         "LD (IX+_),_",
         "(IX+index) <- byte "
     ),
+    `LD IXh,A`(OpCode.LD, listOf("IXh", "A"), listOf(), listOf(0xDDu, 0x67u), "LD IXh,A", "IXh <- A"),
+    `LD IXl,A`(OpCode.LD, listOf("IXl", "A"), listOf(), listOf(0xDDu, 0x6Fu), "LD IXl,A", "IXl <- A"),
     `LD (IY+index),A`(
         OpCode.LD,
         listOf("(IY+index)", "A"),
@@ -321,6 +330,8 @@ enum class OperationDef(
         "LD (IY+_),_",
         "(IY+index) <- byte "
     ),
+    `LD IYh,A`(OpCode.LD, listOf("IYh", "A"), listOf(), listOf(0xFDu, 0x67u), "LD IYh,A", "IYh <- A"),
+    `LD IYl,A`(OpCode.LD, listOf("IYl", "A"), listOf(), listOf(0xFDu, 0x6Fu), "LD IYl,A", "IYl <- A"),
     `LD A,byte`(
         OpCode.LD,
         listOf("A", "byte"),
@@ -385,6 +396,7 @@ enum class OperationDef(
         "LD (HL),_",
         "(HL) <- byte "
     ),
+    `LD (BC),A`(OpCode.LD, listOf("(BC)", "A"), listOf(), listOf(0x02u), "LD (BC),A", "(BC) <- A "),
     `LD (DE),A`(OpCode.LD, listOf("(DE)", "A"), listOf(), listOf(0x12u), "LD (DE),A", "(DE) <- A "),
     `LD (word),A`(
         OpCode.LD,
@@ -541,6 +553,7 @@ enum class OperationDef(
     `LD SP,HL`(OpCode.LD, listOf("SP", "HL"), listOf(), listOf(0xF9u), "LD SP,HL", "SP <- HL"),
     `LD SP,IX`(OpCode.LD, listOf("SP", "IX"), listOf(), listOf(0xDDu, 0xF9u), "LD SP,IX", "SP <- IX"),
     `LD SP,IY`(OpCode.LD, listOf("SP", "IY"), listOf(), listOf(0xFDu, 0xF9u), "LD SP,IY", "SP <- IY"),
+    `EX AF,AF'`(OpCode.EX, listOf("AF", "AF'"), listOf(), listOf(0x08u), "EX AF,AF'", "AF <-> AF' "),
     `EX DE,HL`(OpCode.EX, listOf("DE", "HL"), listOf(), listOf(0xEBu), "EX DE,HL", "HL <-> DE "),
     `EX (SP),HL`(OpCode.EX, listOf("(SP)", "HL"), listOf(), listOf(0xE3u), "EX (SP),HL", "H <-> (SP+1); L <-> (SP) "),
     `EX (SP),IX`(
@@ -560,6 +573,7 @@ enum class OperationDef(
         "IYh <-> (SP+1); IYl <-> (SP) "
     ),
     EXX(OpCode.EXX, listOf(), listOf(), listOf(0xD9u), "EXX", "BC/DE/HL <-> BC'/DE'/HL' "),
+    HALT(OpCode.HALT, listOf(), listOf(), listOf(0x76u), "HALT", "HALT"),
     `ADD A,A`(OpCode.ADD, listOf("A", "A"), listOf(), listOf(0x87u), "ADD A,A", "A <- A + A "),
     `ADD A,B`(OpCode.ADD, listOf("A", "B"), listOf(), listOf(0x80u), "ADD A,B", "A <- A + B "),
     `ADD A,C`(OpCode.ADD, listOf("A", "C"), listOf(), listOf(0x81u), "ADD A,C", "A <- A + C "),
@@ -681,6 +695,7 @@ enum class OperationDef(
         "SBC _",
         "A <- A - byte - Carry"
     ),
+    `ADD HL,BC`(OpCode.ADD, listOf("HL", "BC"), listOf(), listOf(0x09u), "ADD HL,BC", "HL <- HL + BC"),
     `ADD HL,DE`(OpCode.ADD, listOf("HL", "DE"), listOf(), listOf(0x19u), "ADD HL,DE", "HL <- HL + DE"),
     `ADD HL,HL`(OpCode.ADD, listOf("HL", "HL"), listOf(), listOf(0x29u), "ADD HL,HL", "HL <- HL + HL"),
     `ADD HL,SP`(OpCode.ADD, listOf("HL", "SP"), listOf(), listOf(0x39u), "ADD HL,SP", "HL <- HL + SP"),
@@ -711,6 +726,7 @@ enum class OperationDef(
     `LD R,A`(OpCode.LD, listOf("R", "A"), listOf(), listOf(0xEDu, 0x4Fu), "LD R,A", "Refresh Register <- A "),
     HLT(OpCode.HLT, listOf(), listOf(), listOf(0x76u), "HLT", "NOP;PC <- PC-1"),
     `INC A`(OpCode.INC, listOf("A"), listOf(), listOf(0x3Cu), "INC A", "A <- A + 1"),
+    `INC B`(OpCode.INC, listOf("B"), listOf(), listOf(0x4u), "INC B", "B <- B + 1"),
     `INC C`(OpCode.INC, listOf("C"), listOf(), listOf(0x0Cu), "INC C", "C <- C + 1"),
     `INC D`(OpCode.INC, listOf("D"), listOf(), listOf(0x14u), "INC D", "D <- D + 1"),
     `INC E`(OpCode.INC, listOf("E"), listOf(), listOf(0x1Cu), "INC E", "E <- E + 1"),
@@ -740,22 +756,25 @@ enum class OperationDef(
     `DEC H`(OpCode.DEC, listOf("H"), listOf(), listOf(0x25u), "DEC H", "H <- H - 1"),
     `DEC L`(OpCode.DEC, listOf("L"), listOf(), listOf(0x2Du), "DEC L", "L <- L - 1"),
     `DEC (HL)`(OpCode.DEC, listOf("(HL)"), listOf(), listOf(0x35u), "DEC (HL)", "(HL) <- (HL) - 1"),
-    `DEC (IX+index)`(
-        OpCode.DEC,
-        listOf("(IX+index)"),
-        listOf(ArgDef("index", 2, 1)),
-        listOf(0xDDu, 0x35u, 0u),
-        "DEC (IX+_)",
-        "(IX+index) <- (IX+index) - 1"
-    ),
-    `DEC (IY+index)`(
-        OpCode.DEC,
-        listOf("(IY+index)"),
-        listOf(ArgDef("index", 2, 1)),
-        listOf(0xFDu, 0x35u, 0u),
-        "DEC (IY+_)",
-        "(IY+index) <- (IY+index) - 1"
-    ),
+    `DEC IXh`(OpCode.DEC, listOf("IXh"), listOf(), listOf(0xDDu, 0x25u), "DEC IXh", "IXh <- IXh - 1"),
+    `DEC IXl`(OpCode.DEC, listOf("IXl"), listOf(), listOf(0xDDu, 0x2Du), "DEC IXl", "IXl <- IXl - 1"),
+
+    //    `DEC (IX+index)`(
+//        OpCode.DEC,
+//        listOf("(IX+index)"),
+//        listOf(ArgDef("index", 2, 1)),
+//        listOf(0xDDu, 0x35u, 0u),
+//        "DEC (IX+_)",
+//        "(IX+index) <- (IX+index) - 1"
+//    ),
+//    `DEC (IY+index)`(
+//        OpCode.DEC,
+//        listOf("(IY+index)"),
+//        listOf(ArgDef("index", 2, 1)),
+//        listOf(0xFDu, 0x35u, 0u),
+//        "DEC (IY+_)",
+//        "(IY+index) <- (IY+index) - 1"
+//    ),
     `INC BC`(OpCode.INC, listOf("BC"), listOf(), listOf(0x03u), "INC BC", "BC <- BC + 1"),
     `INC DE`(OpCode.INC, listOf("DE"), listOf(), listOf(0x13u), "INC DE", "DE <- DE + 1"),
     `INC HL`(OpCode.INC, listOf("HL"), listOf(), listOf(0x23u), "INC HL", "HL <- HL + 1"),
@@ -773,6 +792,7 @@ enum class OperationDef(
     SCF(OpCode.SCF, listOf(), listOf(), listOf(0x37u), "SCF", "CF (Carry Flag) <- 1"),
     CCF(OpCode.CCF, listOf(), listOf(), listOf(0x3Fu), "CCF", "CF (Carry Flag) <- NOT CF"),
     NEG(OpCode.NEG, listOf(), listOf(), listOf(0xEDu, 0x44u), "NEG", "A <- 0-A"),
+    RLCA(OpCode.RLCA, listOf(), listOf(), listOf(0x07u), "RLCA", "---"),
     RRCA(OpCode.RRCA, listOf(), listOf(), listOf(0x0Fu), "RRCA", "---"),
     RLA(OpCode.RLA, listOf(), listOf(), listOf(0x17u), "RLA", "---"),
     RRA(OpCode.RRA, listOf(), listOf(), listOf(0x1Fu), "RRA", "---"),
@@ -826,6 +846,14 @@ enum class OperationDef(
         "RL (IY+_)",
         "---"
     ),
+    `RR A`(OpCode.RR, listOf("A"), listOf(), listOf(0xCBu, 0x1Fu), "RR A", ""),
+    `RR B`(OpCode.RR, listOf("B"), listOf(), listOf(0xCBu, 0x18u), "RR B", ""),
+    `RR C`(OpCode.RR, listOf("C"), listOf(), listOf(0xCBu, 0x19u), "RR C", ""),
+    `RR D`(OpCode.RR, listOf("D"), listOf(), listOf(0xCBu, 0x1Au), "RR D", ""),
+    `RR E`(OpCode.RR, listOf("E"), listOf(), listOf(0xCBu, 0x1Bu), "RR E", ""),
+    `RR H`(OpCode.RR, listOf("H"), listOf(), listOf(0xCBu, 0x1Cu), "RR H", ""),
+    `RR L`(OpCode.RR, listOf("L"), listOf(), listOf(0xCBu, 0x1Du), "RR L", ""),
+    `RR (HL)`(OpCode.RR, listOf("(HL)"), listOf(), listOf(0xCBu, 0x1Eu), "RR (HL)", ""),
     `RRC A`(OpCode.RRC, listOf("A"), listOf(), listOf(0xCBu, 0x0Fu), "RRC A", "---"),
     `RRC B`(OpCode.RRC, listOf("B"), listOf(), listOf(0xCBu, 0x08u), "RRC B", "---"),
     `RRC C`(OpCode.RRC, listOf("C"), listOf(), listOf(0xCBu, 0x09u), "RRC C", "---"),
@@ -968,6 +996,14 @@ enum class OperationDef(
         listOf(0xC3u, 0u, 0u),
         "JP _",
         "PC <- address"
+    ),
+    `JP NZ,address`(
+        OpCode.JP,
+        listOf("NZ", "address"),
+        listOf(ArgDef("address", 1, 2)),
+        listOf(0xC2u, 0u, 0u),
+        "JP NZ,_",
+        "If NZ, PC <- address"
     ),
     `JP Z,address`(
         OpCode.JP,

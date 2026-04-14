@@ -1,12 +1,15 @@
 package zx.studio.core.prg.assembly.parser
 
 import zx.studio.core.prg.assembly.common.BaseAssemblyBuilder
+import zx.studio.core.prg.assembly.common.StringLabelRef
 import zx.studio.core.prg.assembly.model.*
 import zx.studio.core.prg.assembly.parser.AssemblyTokens.*
 import zx.studio.core.prg.common.parser.token.MatchResult
 
-class AssemblyParseContext(private val matches: List<MatchResult<AssemblyTokens>>) : BaseAssemblyBuilder<String>() {
-    val labelNames = mutableSetOf<String>()
+class AssemblyParseContext(
+    matches: List<MatchResult<AssemblyTokens>>
+) : BaseAssemblyBuilder() {
+    private val labelNames = mutableSetOf<String>()
 
     init {
         matches.forEach { if (it.key == LABEL) labelNames.add(it.value.trim().run { substring(0, length - 1) }) }
@@ -32,7 +35,7 @@ class AssemblyParseContext(private val matches: List<MatchResult<AssemblyTokens>
 
     private fun MatchResult<AssemblyTokens>.processLabel() {
         val labelName = child.first().value
-        addLabel(labelName, Label(labelName, currentAddress()))
+        addLabel(StringLabelRef(labelName), Label(labelName, currentAddress()))
     }
 
     private fun MatchResult<AssemblyTokens>.processOperation() {
@@ -55,7 +58,7 @@ class AssemblyParseContext(private val matches: List<MatchResult<AssemblyTokens>
                 args.mapNotNull {
                     when {
                         it.startsWith("$") || it.toIntOrNull() != null -> it.parseInteger()
-                        labelNames.contains(it) -> buildLabelRef(it)
+                        labelNames.contains(it) -> buildLabelRef(StringLabelRef(it))
                         else -> null
                     }
                 }
